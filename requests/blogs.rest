@@ -1,0 +1,14 @@
+GET http://localhost:3001/api/blogs
+
+###
+POST http://localhost:3001/api/blogs
+Content-Type: application/json
+
+{
+  "author": "Dan Abramov",
+  "title": "On let vs const",
+  "url": "https://overreacted.io/on-let-vs-const/"
+}
+
+###
+DELETE http://localhost:3001/api/blogs/3
