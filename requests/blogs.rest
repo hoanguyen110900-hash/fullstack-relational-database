@@ -1,8 +1,27 @@
 GET http://localhost:3001/api/blogs
 
+### Create the example user once
+POST http://localhost:3001/api/users
+Content-Type: application/json
+
+{
+  "name": "Example User",
+  "username": "blogger@example.com"
+}
+
+### Sign in to get a bearer token
+# @name login
+POST http://localhost:3001/api/login
+Content-Type: application/json
+
+{
+  "username": "blogger@example.com"
+}
+
 ###
 POST http://localhost:3001/api/blogs
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
 
 {
   "author": "Dan Abramov",
@@ -11,4 +30,5 @@ Content-Type: application/json
 }
 
 ###
-DELETE http://localhost:3001/api/blogs/3
+DELETE http://localhost:3001/api/blogs/4
+Authorization: Bearer {{login.response.body.$.token}}
