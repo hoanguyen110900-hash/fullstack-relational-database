@@ -30,11 +30,20 @@ User.init(
       allowNull: false,
       validate: { nonEmptyString },
     },
+    admin: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+    disabled: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
   },
   {
     sequelize,
     underscored: true,
     modelName: 'user',
+    timestamps: true,
   },
 )
 

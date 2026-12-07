@@ -1,6 +1,7 @@
 const router = require('express').Router()
 
 const { User } = require('../models')
+const { tokenExtractor, isAdmin } = require('../utils/middleware')
 
 router.get('/', async (req, res) => {
   const users = await User.findAll({
@@ -26,7 +27,23 @@ router.get('/:id', async (req, res) => {
     })
   }
 
-  const user = await User.findByPk(id)
+  const { read } = req.query
+  if (read !== undefined && read !== 'true' && read !== 'false') {
+    return res.status(400).json({ error: 'read must be true or false' })
+  }
+
+  const user = await User.findByPk(id, {
+    include: {
+      association: 'readings',
+      attributes: { exclude: ['userId'] },
+      required: false,
+      through: {
+        as: 'readingList',
+        attributes: ['id', 'read'],
+        where: read === undefined ? undefined : { read: read === 'true' },
+      },
+    },
+  })
   if (user) {
     res.json(user)
   } else {
@@ -34,13 +51,13 @@ router.get('/:id', async (req, res) => {
   }
 })
 
-router.put('/:username', async (req, res) => {
+router.put('/:username', tokenExtractor, isAdmin, async (req, res) => {
   const user = await User.findOne({ where: { username: req.params.username } })
   if (!user) {
     return res.status(404).end()
   }
 
-  user.name = req.body?.name ?? null
+  user.disabled = req.body?.disabled
   await user.save()
   res.json(user)
 })

@@ -25,11 +25,33 @@ Blog.init(
       type: DataTypes.INTEGER,
       defaultValue: 0,
     },
+    year: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      validate: {
+        validYear(value) {
+          const currentYear = new Date().getUTCFullYear()
+          if (value != null && (!Number.isInteger(value) || value < 1991 || value > currentYear)) {
+            throw new Error(`year must be an integer between 1991 and ${currentYear}`)
+          }
+        },
+      },
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      field: 'created_at',
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      field: 'updated_at',
+    },
   },
   {
     sequelize,
     tableName: 'blogs',
-    timestamps: false,
+    timestamps: true,
   },
 )
 
